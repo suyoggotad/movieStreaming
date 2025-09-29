@@ -1,0 +1,57 @@
+version: "3.8"
+
+services:
+  # Config Server
+  config-server:
+    image: config-server:latest
+    container_name: config-server
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./config:/config
+
+  # Service Registry (Eureka)
+  service-registry:
+    image: service-registry:latest
+    container_name: service-registry
+    ports:
+      - "8761:8761"
+    depends_on:
+      - config-server
+
+  # Movie Catalog Service
+  movie-catalog-service:
+    image: movie-catalog-service:latest
+    container_name: movie-catalog-service
+    ports:
+      - "8090:8090"
+    depends_on:
+      - config-server
+      - service-registry
+
+  # Movie Streaming Service
+  movie-streaming-service:
+    image: movie-streaming-service:latest
+    container_name: movie-streaming-service
+    ports:
+      - "8091:8091"
+    depends_on:
+      - config-server
+      - service-registry
+
+  # API Gateway
+  api-gateway:
+    image: api-gateway:latest
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - movie-catalog-service
+      - movie-streaming-service
+
+  # Zipkin (optional)
+  zipkin:
+    image: openzipkin/zipkin
+    container_name: zipkin
+    ports:
+      - "9411:9411"
